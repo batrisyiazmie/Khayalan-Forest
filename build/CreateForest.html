@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en-US" dir="ltr">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Create Forest</title>
+    <link rel="stylesheet" href="assets/css/theme.min.css">
+    <style>
+        .form-border {
+            border: 2px solid #ccc;
+            padding: 25px;
+            border-radius: 8px;
+            display: flex;
+        }
+        .nav-column {
+            flex: 0.5;
+            border-right: 2px solid #ccc;
+            padding-right: 20px;
+            font-size: 20px;
+        }
+        .form-column {
+            flex: 3;
+            padding-left: 20px;
+            font-size: 18px;
+        }
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-bottom: 2.5%;
+            font-weight: bold;
+            font-size: 45px;
+        }
+        .navbar-brand img {
+            margin-right: 25px;
+        }
+        .navbar-light {
+            background-color: transparent !important;
+        }
+        .nav-link.active {
+            color: blueviolet;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <main class="main" id="top">
+        <section class="py-5" id="invest">
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-xl-12 mb-3">
+                        <a class="navbar-brand" href="index.html">
+                            <img src="assets/img/gallery/logo-icon.png" alt="" width="75" />
+                            Khayalan Forest
+                        </a>
+                        <div class="form-border">
+                            <div class="nav-column">
+                                <nav class="navbar navbar-expand-lg navbar-light">
+                                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                                        <span class="navbar-toggler-icon"></span>
+                                    </button>
+                                    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                                        <ul class="navbar-nav flex-column"><br>
+                                            <li class="nav-item"><a class="nav-link" href="">Create Forest</a></li><br>
+                                            <li class="nav-item"><a class="nav-link" href="VolumeCalculator.html">Tree Volume Calculator</a></li><br>
+                                            <li class="nav-item"><a class="nav-link" href="DamageCalculator.html">Tree Damage Calculator</a></li><br>
+                                            <li class="nav-item"><a class="nav-link" href="StandTable.php">Stand Table</a></li><br>
+                                        </ul>
+                                    </div>
+                                </nav>
+                            </div>
+                            <div class="form-column"><br>
+                                <h5 class="fw-bold fs-3 fs-lg-5 lh-sm mb-3">Create Forest</h5><br>
+                                <form>
+                                    <label for="forestName">Forest Name:</label>
+                                    <input type="text" id="forestName" required><br><br>
+                                    <label for="forestBreadth">Forest Breadth (Ha):</label>
+                                    <input type="number" id="forestBreadth" required step="any" min="0"><br><br>
+                                    <label for="treeQuantity">Tree Quantity:</label>
+                                    <input type="number" id="treeQuantity" required min="0"><br><br>
+                                    <label for="maxHeight">Maximum Height (m):</label>
+                                    <input type="number" id="maxHeight" required step="any" min="0"><br><br>
+                                    <label for="maxDiameter">Maximum Diameter (cm):</label>
+                                    <input type="number" id="maxDiameter" required step="any" min="0"><br><br><br>
+                                    <button type="button" onclick="createForest()">Create Forest</button><br><br>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    <script src="vendors/@popperjs/popper.min.js"></script>
+    <script src="vendors/bootstrap/bootstrap.min.js"></script>
+    <script src="vendors/is/is.min.js"></script>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=window.scroll"></script>
+    <script src="assets/js/theme.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Chivo:wght@300;400;700;900&amp;display=swap" rel="stylesheet">
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            var links = document.querySelectorAll('.navbar-nav .nav-link');
+            var currentUrl = window.location.pathname;
+            links.forEach(function(link) {
+                var linkHref = link.getAttribute('href');
+                if (currentUrl.endsWith(linkHref)) {
+                    link.classList.add('active'); // Add 'active' class to the current active link
+                }
+            });
+        });
+    </script>       
+    <script>
+      function createForest() {
+          var forestName = document.getElementById("forestName").value;
+          var forestBreadth = parseFloat(document.getElementById("forestBreadth").value);
+          var treeQuantity = parseInt(document.getElementById("treeQuantity").value);
+          var maxHeight = parseFloat(document.getElementById("maxHeight").value);
+          var maxDiameter = parseFloat(document.getElementById("maxDiameter").value);
+
+          if (!forestName || forestBreadth <= 0 || treeQuantity <= 0 || maxHeight <= 0 || maxDiameter <= 0) {
+            Swal.fire({
+                title: 'Error!',
+                text: 'Please fill all fields correctly!',
+                icon: 'error',
+                confirmButtonText: 'BACK'
+            });
+            return;
+          }
+
+          var infoText = `<strong>Forest Name:</strong> ${forestName}<br><br>
+              <strong>Forest Breadth (Ha):</strong> ${forestBreadth}<br><br>
+              <strong>Tree Quantity:</strong> ${treeQuantity}<br><br>
+              <strong>Maximum Height (m):</strong> ${maxHeight}<br><br>
+              <strong>Maximum Diameter (cm):</strong> ${maxDiameter}`;
+
+          Swal.fire({
+              title: 'Success!',
+              html: infoText,
+              icon: 'success',
+              confirmButtonText: 'OK!'
+          });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en-US" dir="ltr">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tree Damage Calculator</title>
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/img/favicons/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicons/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="assets/img/favicons/favicon-16x16.png">
+    <link rel="shortcut icon" type="image/x-icon" href="assets/img/favicons/favicon.ico">
+    <link rel="manifest" href="assets/img/favicons/manifest.json">
+    <meta name="msapplication-TileImage" content="assets/img/favicons/mstile-150x150.png">
+    <meta name="theme-color" content="#ffffff">
+    <link href="assets/css/theme.min.css" rel="stylesheet" />
+    <style>
+      .form-border {
+          border: 2px solid #ccc;
+          padding: 25px;
+          border-radius: 8px;
+          display: flex;
+      }
+      .nav-column {
+          flex: 0.5;
+          border-right: 2px solid #ccc;
+          padding-right: 20px;
+          font-size: 20px;
+      }
+      .form-column {
+          flex: 3;
+          padding-left: 20px;
+          font-size: 18px;
+      }
+      .navbar-brand {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding-bottom: 2.5%;
+          font-weight: bold;
+          font-size: 45px;
+      }
+      .navbar-brand img {
+          margin-right: 25px;
+      }
+      .navbar-light {
+          background-color: transparent !important;
+      }
+      .nav-link.active {
+          color: blueviolet;
+          font-weight: bold;
+      }
+  </style>
+</head>
+<body>
+  <main class="main" id="top">
+      <section class="py-5" id="invest">
+          <div class="container">
+              <div class="row justify-content-center">
+                  <div class="col-xl-12 mb-3">
+                      <a class="navbar-brand" href="index.html">
+                          <img src="assets/img/gallery/logo-icon.png" alt="" width="75" />
+                          Khayalan Forest
+                      </a>
+                      <div class="form-border">
+                          <div class="nav-column">
+                              <nav class="navbar navbar-expand-lg navbar-light">
+                                  <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                                      <span class="navbar-toggler-icon"></span>
+                                  </button>
+                                  <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                                      <ul class="navbar-nav flex-column"><br>
+                                          <li class="nav-item"><a class="nav-link" href="CreateForest.html">Create Forest</a></li><br>
+                                          <li class="nav-item"><a class="nav-link" href="VolumeCalculator.html">Tree Volume Calculator</a></li><br>
+                                          <li class="nav-item"><a class="nav-link" href="">Tree Damage Calculator</a></li><br>
+                                          <li class="nav-item"><a class="nav-link" href="StandTable.php">Stand Table</a></li><br>
+                                      </ul>
+                                  </div>
+                              </nav>
+                          </div>
+                          <div class="form-column"><br>
+                              <h5 class="fw-bold fs-3 fs-lg-5 lh-sm mb-3">Tree Damage Calculator</h5><br>
+                              <form id="influenceForm">
+                                  <label for="t1_x">Enter x-coordinate of T1 :</label>
+                                  <input type="number" id="t1_x" required step="any"><br><br>
+                                  <label for="t1_y">Enter y-coordinate of T1 :</label>
+                                  <input type="number" id="t1_y" required step="any"><br><br>
+                                  <label for="t2_x">Enter x-coordinate of T2 :</label>
+                                  <input type="number" id="t2_x" required step="any"><br><br>
+                                  <label for="t2_y">Enter y-coordinate of T2 :</label>
+                                  <input type="number" id="t2_y" required step="any"><br><br>
+                                  <label for="theta">Enter cutting angle theta (in degrees) :</label>
+                                  <input type="number" id="theta" required step="any"><br><br>
+                                  <label for="stem_height">Enter stem height :</label>
+                                  <input type="number" id="stem_height" required step="any"><br><br><br>
+                                  <button type="button" onclick="calculateDamage()">Calculate Damage</button><br><br>
+                              </form>
+              
+              <script>
+                function calculateDamage() {
+                    const t1_x = parseFloat(document.getElementById("t1_x").value);
+                    const t1_y = parseFloat(document.getElementById("t1_y").value);
+                    const t2_x = parseFloat(document.getElementById("t2_x").value);
+                    const t2_y = parseFloat(document.getElementById("t2_y").value);
+                    const theta = parseFloat(document.getElementById("theta").value);
+                    const stem_height = parseFloat(document.getElementById("stem_height").value);
+        
+                    if (isNaN(t1_x) || isNaN(t1_y) || isNaN(t2_x) || isNaN(t2_y) || isNaN(theta) || isNaN(stem_height)) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Oops...',
+                            text: 'Please make sure all input fields are filled correctly and are positive numbers!',
+                            confirmButtonText: 'BACK'
+                        });
+                        return;
+                    }
+        
+                    const [t1_affects_t2, t2_affects_t1] = calculateInfluence(t1_x, t1_y, t2_x, t2_y, theta);
+                    const [center_x_t1, center_y_t1] = calculateCrownCenter(t1_x, t1_y, theta, stem_height);
+                    const distance = calculateDistance(t1_x, t1_y, t2_x, t2_y);
+                    const damageResult = checkDamage(t1_x, t1_y, t2_x, t2_y, stem_height);
+        
+                    let message = `
+                        <strong>T1 :</strong> ${t1_affects_t2 ? 'not affected' : 'affected'}<br>
+                        <strong>T2 :</strong> ${t2_affects_t1 ? 'not affected' : 'affected'}<br><br>
+                        <strong>Center of the crown for T1 (x, y) :<br></strong> ${center_x_t1.toFixed(4)}, ${center_y_t1.toFixed(4)}<br><br>
+                        <strong>Distance between T1 and T2 :<br></strong> ${distance.toFixed(4)}<br><br>
+                        <strong>Damage to T2 :<br></strong> ${damageResult}
+                    `;
+        
+                    Swal.fire({
+                        title: 'Results',
+                        html: message,
+                        icon: 'success'
+                    });
+                }
+        
+                function calculateInfluence(t1_x, t1_y, t2_x, t2_y, theta) {
+                    const normalized_theta = theta % 360;
+                    const t2_affects_t1 = (normalized_theta >= 90 && normalized_theta < 270);
+                    const t1_affects_t2 = !t2_affects_t1;
+                    return [t1_affects_t2, t2_affects_t1];
+                }
+        
+                function calculateCrownCenter(t_x, t_y, theta, stem_height) {
+                    const sin_theta = Math.sin(theta * Math.PI / 180);
+                    const cos_theta = Math.cos(theta * Math.PI / 180);
+                    const x0 = (stem_height + 5) * sin_theta;
+                    const y0 = (stem_height + 5) * cos_theta;
+                    const center_x = t_x + x0;
+                    const center_y = t_y - y0;
+                    return [center_x, center_y];
+                }
+        
+                function calculateDistance(t1_x, t1_y, t2_x, t2_y) {
+                    return Math.sqrt(Math.pow(t2_x - t1_x, 2) + Math.pow(t2_y - t1_y, 2));
+                }
+        
+                function checkDamage(t1_x, t1_y, t2_x, t2_y, stem_height) {
+                    const distance = calculateDistance(t1_x, t1_y, t2_x, t2_y);
+                    if (distance < stem_height) {
+                        return `T2 will be damaged due to less than ${stem_height} distance at T1's crown.`;
+                    } else {
+                        return `T2 will not be damaged due to more than ${stem_height} distance at T1's crown.`;
+                    }
+                }
+            </script>            
+            
+                          </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </section>
+          </main>          
+
+    <script src="vendors/@popperjs/popper.min.js"></script>
+    <script src="vendors/bootstrap/bootstrap.min.js"></script>
+    <script src="vendors/is/is.min.js"></script>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=window.scroll"></script>
+    <script src="assets/js/theme.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Chivo:wght@300;400;700;900&amp;display=swap" rel="stylesheet">
+    <script>
+      document.addEventListener("DOMContentLoaded", function() {
+          var links = document.querySelectorAll('.navbar-nav .nav-link');
+          var currentUrl = window.location.pathname;
+          links.forEach(function(link) {
+              var linkHref = link.getAttribute('href');
+              if (currentUrl.endsWith(linkHref)) {
+                  link.classList.add('active'); // Add 'active' class to the current active link
+              }
+          });
+      });
+  </script>  
+  </body>
+
+  </html>
